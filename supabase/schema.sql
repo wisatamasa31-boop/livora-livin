@@ -8,7 +8,8 @@ create table if not exists public.messages(id uuid primary key default gen_rando
 create or replace function public.is_livora_admin() returns boolean language sql stable security invoker set search_path='' as $$ select exists(select 1 from public.admin_profiles p where p.user_id=(select auth.uid()) and p.active and p.role in('owner','editor')) $$;
 alter table public.admin_profiles enable row level security;alter table public.site_content enable row level security;alter table public.products enable row level security;alter table public.projects enable row level security;alter table public.distribution_points enable row level security;alter table public.messages enable row level security;
 create policy "Read own admin profile" on public.admin_profiles for select to authenticated using(user_id=(select auth.uid()));
-create policy "Owners manage profiles" on public.admin_profiles for all to authenticated using(exists(select 1 from public.admin_profiles p where p.user_id=(select auth.uid()) and p.role='owner' and p.active)) with check(exists(select 1 from public.admin_profiles p where p.user_id=(select auth.uid()) and p.role='owner' and p.active));
+-- Owner profile provisioning is intentionally manual via the SQL Editor (see README).
+-- This avoids recursive RLS checks on admin_profiles and prevents self-promotion.
 create policy "Public read content" on public.site_content for select to anon,authenticated using(true);
 create policy "Admins manage content" on public.site_content for all to authenticated using((select public.is_livora_admin())) with check((select public.is_livora_admin()));
 create policy "Public read products" on public.products for select to anon,authenticated using(published or (select public.is_livora_admin()));
