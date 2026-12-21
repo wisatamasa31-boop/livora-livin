@@ -1,0 +1,2 @@
+// Public client configuration only. Never add a Supabase service_role or secret key here.
+window.LIVORA_CONFIG={SUPABASE_URL:"https://YOUR_PROJECT_REF.supabase.co",SUPABASE_KEY:"YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"};
